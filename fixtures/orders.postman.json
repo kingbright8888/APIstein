@@ -1,0 +1,1 @@
+{"info":{"name":"Orders (Postman)"},"item":[{"name":"Sales","item":[{"name":"List orders","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer postman-fixture-token-123"}],"url":{"raw":"{{baseUrl}}/api/orders?page=1","query":[{"key":"page","value":"1"}]}}}]}]}

@@ -1,0 +1,1 @@
+curl -X POST 'http://127.0.0.1:4321/api/orders' -H 'Content-Type: application/json' -H 'Authorization: Bearer {{token}}' -d '{"customerId":"6f1a0f0e-1d2c-4c33-9a38-2f6b6a8a3c01","quantity":1}'

@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "name": "FR coverage review",
+  "description": "Manual: confirm every FR-01..FR-73 is tagged in tasks.md with a passing verification command.",
+  "version": "1",
+  "when": { "type": "userTriggered" },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Read .kiro/specs/apistein-v2/requirements.md and tasks.md. List every FR from FR-01 to FR-73 that has no ticked task with a recorded verification command, and say which test or e2e script would prove it. Do not tick anything that was not actually run."
+  }
+}

@@ -1,0 +1,1 @@
+@RestController class OrderControllerTest { @GetMapping("/t") public String x(){return "";} }

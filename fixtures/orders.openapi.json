@@ -1,0 +1,156 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Demo Orders API", "version": "1.0.0", "description": "Fictional order service used as the APIstein test fixture." },
+  "servers": [{ "url": "http://localhost:9090" }],
+  "tags": [{ "name": "auth" }, { "name": "orders" }],
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Buyer login",
+        "description": "Exchanges buyer phone and password for an access token.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginInput" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Logged in",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginResult" } } }
+          }
+        }
+      }
+    },
+    "/api/orders": {
+      "post": {
+        "tags": ["orders"],
+        "summary": "Create order",
+        "description": "Creates an order for a buyer. Supports Idempotency-Key and answers 201 on success.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "Idempotency-Key", "in": "header", "required": false, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderInput" } } }
+        },
+        "responses": {
+          "201": {
+            "description": "Order created",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderResult" } } }
+          }
+        }
+      },
+      "get": {
+        "tags": ["orders"],
+        "summary": "List orders",
+        "description": "Pages through the orders of the current buyer.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "page", "in": "query", "required": true, "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+          { "name": "status", "in": "query", "required": false, "schema": { "type": "string", "enum": ["CREATED", "PAID", "SHIPPED"] } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order page",
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "OK",
+                  "data": { "items": [{ "orderId": "6f1a0f0e-1d2c-4c33-9a38-2f6b6a8a3c01", "status": "CREATED", "totalAmount": 128.5 }], "total": 1 }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{orderId}": {
+      "get": {
+        "tags": ["orders"],
+        "summary": "Get order detail",
+        "description": "Returns one order by id.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "orderId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OrderResult" } } }
+          }
+        }
+      }
+    },
+    "/api/orders/{orderId}/cancel": {
+      "post": {
+        "tags": ["orders"],
+        "summary": "Cancel order",
+        "description": "Cancels an unpaid order.",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "orderId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "required": ["reason"], "properties": { "reason": { "type": "string", "example": "Changed my mind" } } }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Cancelled", "content": { "application/json": { "example": { "code": "OK", "data": { "status": "CANCELLED" } } } } } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer" } },
+    "schemas": {
+      "LoginInput": {
+        "type": "object",
+        "required": ["phone", "password"],
+        "properties": {
+          "phone": { "type": "string", "example": "13800138001" },
+          "password": { "type": "string", "format": "password" }
+        }
+      },
+      "LoginResult": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string", "example": "OK" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "accessToken": { "type": "string", "example": "demo-access-token-0001" },
+              "expiresIn": { "type": "integer", "example": 7200 }
+            }
+          }
+        }
+      },
+      "OrderInput": {
+        "type": "object",
+        "required": ["customerId", "quantity"],
+        "properties": {
+          "customerId": { "type": "string", "format": "uuid" },
+          "sku": { "type": "string", "example": "SKU-10086" },
+          "quantity": { "type": "integer", "minimum": 1, "maximum": 99 },
+          "plannedAt": { "type": "string", "format": "date-time" },
+          "note": { "type": "string" }
+        }
+      },
+      "OrderResult": {
+        "type": "object",
+        "properties": {
+          "code": { "type": "string", "example": "OK" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "orderId": { "type": "string", "format": "uuid" },
+              "status": { "type": "string", "enum": ["CREATED", "PAID"] },
+              "totalAmount": { "type": "number", "example": 128.5 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

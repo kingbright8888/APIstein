@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Redaction guard",
+  "description": "When code that writes history, logs, LLM prompts or Git sync files changes, re-check that every write goes through redact.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src-tauri/src/core/http.rs", "src-tauri/src/core/history.rs", "src-tauri/src/core/mock.rs", "src-tauri/src/core/llm.rs", "src-tauri/src/core/gitsync.rs", "src-tauri/src/core/stress.rs"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A file that persists or exports traffic changed. Check .kiro/steering/security.md: every write to request_history, mock_log, LLM prompts and Git sync output must pass through redact (Authorization, Cookie, Set-Cookie, X-Api-Key, X-Token, secret values, sensitive dataset columns), keyring values must never be written to SQLite, and the stress token pool must stay in memory. Report any path that violates this and fix it."
+  }
+}

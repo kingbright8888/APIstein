@@ -1,0 +1,1 @@
+{ "name": "apistein-e2e", "private": true, "type": "module", "devDependencies": { "playwright-core": "^1.50.0" } }

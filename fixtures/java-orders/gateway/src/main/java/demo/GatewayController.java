@@ -1,0 +1,1 @@
+@RestController @RequestMapping("/gw") class GatewayController { @GetMapping("/proxy") public String x(){return "";} }

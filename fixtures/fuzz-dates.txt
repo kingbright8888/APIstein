@@ -1,0 +1,4 @@
+# custom date fuzz list
+not-a-date
+2026-02-30T99:99:99Z
+0000-00-00

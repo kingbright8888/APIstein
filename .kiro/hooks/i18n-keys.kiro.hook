@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "i18n key check",
+  "description": "After a Vue file or dictionary changes, verify that every t('key') exists in both zh-CN and en-US.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["ui/src/**/*.vue", "ui/src/i18n/*.ts"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npm --prefix ui run check:i18n"
+  }
+}

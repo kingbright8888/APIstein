@@ -1,0 +1,4 @@
+用例名,作用位置,字段路径,变异方式,注入值,预期状态码
+缺少 Authorization,Header,Authorization,移除,,401|403
+plannedAt 非法日期,Body,$.plannedAt,替换,not-a-date,400|422
+删除 customerId,Body,$.customerId,移除,,400
